@@ -1,0 +1,27 @@
+# Copie à l'identique dans chaque dépôt du groupe : .github/workflows/nettoyage-branches.yml
+# La règle elle-même est dans Coeur-Historique/ai-center (.github/workflows/nettoyage-branches.yml).
+name: Nettoyage des branches
+
+on:
+  # Premier passage réel dès l'installation de ce fichier sur la branche par défaut.
+  push:
+    branches: [main, version-stable]
+    paths:
+      - .github/workflows/nettoyage-branches.yml
+  schedule:
+    - cron: '17 3 1 * *' # le 1er de chaque mois, 3 h 17 UTC
+  workflow_dispatch:
+    inputs:
+      simulation:
+        description: Lister seulement, sans rien supprimer
+        type: boolean
+        default: true
+
+jobs:
+  nettoyage:
+    uses: Coeur-Historique/ai-center/.github/workflows/nettoyage-branches.yml@main
+    permissions:
+      contents: write
+      pull-requests: read
+    with:
+      simulation: ${{ github.event_name == 'workflow_dispatch' && inputs.simulation }}

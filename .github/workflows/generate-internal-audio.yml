@@ -1,0 +1,68 @@
+name: Générer un audio interne (Google Drive privé)
+
+# Ajout du 10/12/2026. Même moteur et même voix que generate-episode.yml, mais pour des
+# contenus internes (onboarding, procédures) : le texte source est lu dans un dossier Google
+# Drive privé et le MP3 y est déposé. Rien n'est ajouté à audio/, feed.xml ni sources/ : ce
+# dépôt est public. Seul usage/ est mis à jour pour le plafond mensuel.
+# Prérequis : le compte de service de GOOGLE_TTS_SA_KEY_B64 est membre du dossier Drive
+# (rôle Gestionnaire de contenu).
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Titre de l'audio (sert aussi de nom de fichier)"
+        required: true
+      drive_file_id:
+        description: "ID du fichier texte / Markdown / Google Doc source dans le dossier Drive privé"
+        required: true
+      drive_folder_id:
+        description: "ID du dossier Drive de destination"
+        required: true
+        default: "1Nb9oZ0rIpZdJdfimc7zMEXm35XIQUzd1"
+      voice:
+        description: "Voix Google Cloud TTS"
+        required: false
+        default: "fr-FR-Chirp3-HD-Aoede"
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Installer ffmpeg
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg
+
+      - name: Générer l'audio et le déposer dans Drive
+        env:
+          GOOGLE_TTS_SA_KEY_B64: ${{ secrets.GOOGLE_TTS_SA_KEY_B64 }}
+          TITLE: ${{ inputs.title }}
+          FILE_ID: ${{ inputs.drive_file_id }}
+          FOLDER_ID: ${{ inputs.drive_folder_id }}
+          VOICE: ${{ inputs.voice }}
+        run: |
+          node scripts/generate-internal.mjs \
+            --title "$TITLE" \
+            --drive-file-id "$FILE_ID" \
+            --drive-folder-id "$FOLDER_ID" \
+            --voice "$VOICE"
+
+      - name: Committer uniquement le compteur mensuel
+        env:
+          TITLE: ${{ inputs.title }}
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions (MASTER-TTS)"
+          git add usage/
+          git commit -m "usage: audio interne — $TITLE"
+          git push

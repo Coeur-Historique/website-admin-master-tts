@@ -34,13 +34,16 @@ function loadServiceAccount() {
   return json;
 }
 
-export async function getAccessToken() {
+// `scope` optionnel (ajout du 10/12/2026) : generate-internal.mjs demande en plus le scope Drive
+// pour lire le texte source et deposer le MP3 dans un dossier Drive prive. Sans argument,
+// comportement inchange (cloud-platform seul).
+export async function getAccessToken(scope = SCOPE) {
   const sa = loadServiceAccount();
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: 'RS256', typ: 'JWT' };
   const claims = {
     iss: sa.client_email,
-    scope: SCOPE,
+    scope,
     aud: TOKEN_URL,
     iat: now,
     exp: now + 3600,

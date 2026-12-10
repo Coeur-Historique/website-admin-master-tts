@@ -51,6 +51,17 @@ la copie exacte de l'article publié est d'abord déposée dans ce dépôt,
 `ARTICLE_SOURCE_TOKEN` a expiré : « Bad credentials » le 25/11/2026). L'ancien mode
 (`article_repo` + `article_path`, lecture via `ARTICLE_SOURCE_TOKEN`) reste disponible.
 
+## Audios internes (non publiés)
+
+Depuis le 10/12/2026 : `scripts/generate-internal.mjs` et le workflow
+`.github/workflows/generate-internal-audio.yml` produisent un audio avec le même moteur et la
+même voix, à partir d'un texte stocké dans un dossier Google Drive privé
+(« Claude DATA - TTS Audios Internes », drive partagé de l'équipe), et y déposent le MP3.
+Rien n'est écrit dans `audio/`, `sources/` ni `feed.xml` : ce dépôt est public. Seul
+`usage/` est mis à jour, avec un titre préfixé `[interne]`, pour que le plafond mensuel reste
+juste. Prérequis : le compte de service de `GOOGLE_TTS_SA_KEY_B64` doit être membre du dossier
+Drive avec le rôle « Gestionnaire de contenu ».
+
 ## Structure
 
 - `scripts/generate-episode.mjs` — pipeline complet (CLI).
